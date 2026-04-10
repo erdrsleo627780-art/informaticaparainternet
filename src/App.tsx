@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Onboarding from './components/Onboarding';
-import LevelingTest from './components/LevelingTest';
 import Dashboard from './components/Dashboard';
 import StudySession from './components/StudySession';
 import { AppState, ProfileKey, UserStats } from './types';
@@ -12,6 +11,7 @@ const INITIAL_STATS: UserStats = {
   correctAnswers: 0,
   streak: 1,
   profile: null,
+  userName: '',
 };
 
 export default function App() {
@@ -22,28 +22,11 @@ export default function App() {
     currentQuestionIndex: 0,
   });
 
-  const handleOnboardingComplete = (profile: ProfileKey) => {
+  const handleOnboardingComplete = (profile: ProfileKey, userName: string) => {
     setState(prev => ({
       ...prev,
-      step: 'leveling',
-      userStats: { ...prev.userStats, profile }
-    }));
-  };
-
-  const handleLevelingComplete = (score: number) => {
-    const initialLevel = Math.max(1, score);
-    const initialXP = score * 200;
-
-    setState(prev => ({
-      ...prev,
-      step: 'dashboard',
-      userStats: {
-        ...prev.userStats,
-        level: initialLevel,
-        xp: initialXP,
-        questionsAnswered: 5,
-        correctAnswers: score,
-      }
+      step: 'study',
+      userStats: { ...prev.userStats, profile, userName, level: 1, xp: 0 }
     }));
   };
 
@@ -75,13 +58,6 @@ export default function App() {
     <main className="min-h-screen bg-[#0f0f1a]">
       {state.step === 'onboarding' && (
         <Onboarding onComplete={handleOnboardingComplete} />
-      )}
-      
-      {state.step === 'leveling' && state.userStats.profile && (
-        <LevelingTest 
-          profile={state.userStats.profile} 
-          onComplete={handleLevelingComplete} 
-        />
       )}
 
       {state.step === 'dashboard' && (

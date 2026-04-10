@@ -18,11 +18,13 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
   const [correctCount, setCorrectCount] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const fetchNextQuestion = async () => {
     setLoading(true);
     setIsAnswered(false);
     setSelectedOption(null);
+    setError(null);
     
     // Determine difficulty based on level
     const difficulty = stats.level < 3 ? 'easy' : stats.level < 6 ? 'medium' : 'hard';
@@ -32,6 +34,7 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
       setCurrentQuestion(q);
     } catch (e) {
       console.error(e);
+      setError("Falha ao gerar questão. Verifique sua conexão.");
     } finally {
       setLoading(false);
     }
@@ -94,6 +97,23 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
               >
                 <Loader2 className="w-10 h-10 text-blue-500 animate-spin mb-4" />
                 <p className="text-slate-400">Carregando...</p>
+              </motion.div>
+            ) : error ? (
+              <motion.div 
+                key="error"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="flex flex-col items-center py-20 text-center"
+              >
+                <XCircle className="w-12 h-12 text-red-500 mb-4" />
+                <h3 className="text-xl font-bold mb-2">Erro</h3>
+                <p className="text-slate-400 mb-6">{error}</p>
+                <button 
+                  onClick={fetchNextQuestion}
+                  className="px-6 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl transition-all"
+                >
+                  Tentar Novamente
+                </button>
               </motion.div>
             ) : currentQuestion && (
               <motion.div

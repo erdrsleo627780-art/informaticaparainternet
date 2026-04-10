@@ -16,7 +16,7 @@ export default function Dashboard({ stats, onStartStudy }: DashboardProps) {
       <div className="max-w-4xl mx-auto">
         <header className="flex justify-between items-center mb-12">
           <div>
-            <h1 className="text-3xl font-black">Olá, Estudante!</h1>
+            <h1 className="text-3xl font-black">Olá, {stats.userName}!</h1>
             <p className="text-slate-400">Seu progresso em {stats.profile === 'ti' ? 'Técnico de TI' : stats.profile === 'web' ? 'Técnico para Internet' : 'Curso Completo'}</p>
           </div>
           <div className="flex items-center gap-4">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Profile, ProfileKey } from '../types';
+import { User } from 'lucide-react';
 
 const profiles: Profile[] = [
   { key: 'ti', label: 'Técnico de TI', icon: '🖥️', desc: 'Redes, SO, Hardware, Segurança' },
@@ -9,11 +10,12 @@ const profiles: Profile[] = [
 ];
 
 interface OnboardingProps {
-  onComplete: (profile: ProfileKey) => void;
+  onComplete: (profile: ProfileKey, userName: string) => void;
 }
 
 export default function Onboarding({ onComplete }: OnboardingProps) {
   const [selected, setSelected] = useState<ProfileKey | null>(null);
+  const [userName, setUserName] = useState('');
 
   return (
     <motion.div 
@@ -39,7 +41,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         Escolha seu perfil e comece!
       </p>
 
-      <div className="flex flex-col gap-3 w-full max-w-sm mb-8">
+      <div className="flex flex-col gap-3 w-full max-w-sm mb-6">
         {profiles.map((p, idx) => (
           <motion.button
             key={p.key}
@@ -71,17 +73,31 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         ))}
       </div>
 
+      <div className="w-full max-w-sm mb-8">
+        <label className="block text-xs font-mono text-slate-500 uppercase mb-2 ml-1">Seu Nome</label>
+        <div className="relative">
+          <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <input 
+            type="text"
+            value={userName}
+            onChange={(e) => setUserName(e.target.value)}
+            placeholder="Como quer ser chamado?"
+            className="w-full bg-slate-900/50 border-2 border-slate-800 rounded-2xl py-3 pl-12 pr-4 text-sm text-white focus:border-blue-500 outline-none transition-all"
+          />
+        </div>
+      </div>
+
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        disabled={!selected}
-        onClick={() => selected && onComplete(selected)}
+        disabled={!selected || !userName.trim()}
+        onClick={() => selected && onComplete(selected, userName)}
         className="w-full max-w-sm bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-4 rounded-2xl text-base shadow-[0_8px_30px_rgba(37,99,235,0.4)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
       >
-        Começar Teste de Nivelamento →
+        Começar Agora →
       </motion.button>
       
-      <p className="text-xs text-slate-500 mt-4">5 questões rápidas · ~2 minutos</p>
+      <p className="text-xs text-slate-500 mt-4">Questões geradas em tempo real por IA</p>
     </motion.div>
   );
 }

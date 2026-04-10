@@ -24,10 +24,11 @@ export interface UserStats {
   correctAnswers: number;
   streak: number;
   profile: ProfileKey | null;
+  userName: string;
 }
 
 export interface AppState {
-  step: 'onboarding' | 'leveling' | 'dashboard' | 'study';
+  step: 'onboarding' | 'dashboard' | 'study';
   userStats: UserStats;
   currentQuestions: Question[];
   currentQuestionIndex: number;

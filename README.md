@@ -1,20 +1,17 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# EduTI - Deployment to Vercel
 
-# Run and deploy your AI Studio app
+This project is ready to be deployed to Vercel.
 
-This contains everything you need to run your app locally.
+## Deployment Steps
 
-View your app in AI Studio: https://ai.studio/apps/b4a69403-497d-4981-a71a-711d3cdae20a
+1. **Connect to Vercel**: You can connect your GitHub repository to Vercel.
+2. **Environment Variables**: **CRITICAL**: You must add the following environment variable in the Vercel Dashboard:
+   - `GEMINI_API_KEY`: Your Google Gemini API Key.
+3. **Build Settings**:
+   - Framework Preset: `Vite`
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
 
-## Run Locally
+## SPA Routing
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+A `vercel.json` file has been added to handle Single Page Application (SPA) routing, ensuring that all routes are correctly redirected to `index.html`.
