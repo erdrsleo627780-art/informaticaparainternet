@@ -1,0 +1,199 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Question, ProfileKey, UserStats } from '../types';
+import { geminiService } from '../services/gemini';
+import { Loader2, CheckCircle2, XCircle, ArrowRight, X } from 'lucide-react';
+
+interface StudySessionProps {
+  profile: ProfileKey;
+  stats: UserStats;
+  onComplete: (correctCount: number) => void;
+  onClose: () => void;
+}
+
+export default function StudySession({ profile, stats, onComplete, onClose }: StudySessionProps) {
+  const [currentQuestion, setCurrentQuestion] = useState<Question | null>(null);
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [totalAnswered, setTotalAnswered] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  const fetchNextQuestion = async () => {
+    setLoading(true);
+    setIsAnswered(false);
+    setSelectedOption(null);
+    
+    // Determine difficulty based on level
+    const difficulty = stats.level < 3 ? 'easy' : stats.level < 6 ? 'medium' : 'hard';
+    
+    try {
+      const q = await geminiService.generateStudyQuestion(profile, difficulty);
+      setCurrentQuestion(q);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNextQuestion();
+  }, []);
+
+  const handleAnswer = () => {
+    if (selectedOption === null || !currentQuestion) return;
+    
+    const correct = selectedOption === currentQuestion.correctAnswer;
+    if (correct) setCorrectCount(c => c + 1);
+    setTotalAnswered(t => t + 1);
+    setIsAnswered(true);
+  };
+
+  if (loading && !currentQuestion) {
+    return (
+      <div className="fixed inset-0 z-50 bg-[#0f0f1a] flex flex-col items-center justify-center p-6">
+        <Loader2 className="w-12 h-12 text-blue-500 animate-spin mb-4" />
+        <h2 className="text-xl font-bold">Gerando próxima questão...</h2>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-[#0f0f1a] text-white overflow-y-auto">
+      <div className="max-w-2xl mx-auto p-6 min-h-screen flex flex-col">
+        <header className="flex justify-between items-center mb-12">
+          <div className="flex items-center gap-4">
+            <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-full transition-colors">
+              <X className="w-6 h-6" />
+            </button>
+            <div>
+              <h2 className="font-bold">Sessão de Estudo</h2>
+              <p className="text-xs text-slate-500 uppercase font-mono">{profile}</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <div className="px-3 py-1 bg-green-500/10 border border-green-500/20 rounded-full text-xs font-bold text-green-500">
+              {correctCount} Acertos
+            </div>
+            <div className="px-3 py-1 bg-slate-800 rounded-full text-xs font-bold text-slate-400">
+              {totalAnswered} Total
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 flex flex-col justify-center">
+          <AnimatePresence mode="wait">
+            {loading ? (
+              <motion.div 
+                key="loader"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="flex flex-col items-center py-20"
+              >
+                <Loader2 className="w-10 h-10 text-blue-500 animate-spin mb-4" />
+                <p className="text-slate-400">Carregando...</p>
+              </motion.div>
+            ) : currentQuestion && (
+              <motion.div
+                key={currentQuestion.id}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-slate-900/50 border border-slate-800 p-8 rounded-3xl shadow-2xl"
+              >
+                <div className="mb-4">
+                  <span className="px-2 py-1 bg-blue-500/10 text-blue-400 text-[10px] font-bold uppercase tracking-tighter rounded border border-blue-500/20">
+                    {currentQuestion.category}
+                  </span>
+                </div>
+                
+                <h3 className="text-xl font-bold mb-8 leading-tight">{currentQuestion.text}</h3>
+
+                <div className="grid gap-3">
+                  {currentQuestion.options.map((option, idx) => {
+                    const isCorrect = idx === currentQuestion.correctAnswer;
+                    const isSelected = idx === selectedOption;
+                    
+                    let borderColor = "border-slate-800";
+                    let bgColor = "bg-slate-800/30";
+                    
+                    if (isAnswered) {
+                      if (isCorrect) {
+                        borderColor = "border-green-500";
+                        bgColor = "bg-green-500/10";
+                      } else if (isSelected) {
+                        borderColor = "border-red-500";
+                        bgColor = "bg-red-500/10";
+                      }
+                    } else if (isSelected) {
+                      borderColor = "border-blue-500";
+                      bgColor = "bg-blue-500/10";
+                    }
+
+                    return (
+                      <button
+                        key={idx}
+                        disabled={isAnswered}
+                        onClick={() => setSelectedOption(idx)}
+                        className={`p-4 rounded-xl border-2 text-left transition-all flex items-center gap-3 ${borderColor} ${bgColor} ${!isAnswered && 'hover:border-blue-500/50'}`}
+                      >
+                        <span className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-sm font-bold border border-slate-700">
+                          {String.fromCharCode(65 + idx)}
+                        </span>
+                        <span className="flex-1">{option}</span>
+                        {isAnswered && isCorrect && <CheckCircle2 className="text-green-500 w-5 h-5" />}
+                        {isAnswered && isSelected && !isCorrect && <XCircle className="text-red-500 w-5 h-5" />}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {isAnswered && (
+                  <motion.div 
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    className="mt-8 p-4 bg-blue-500/5 border border-blue-500/20 rounded-xl"
+                  >
+                    <p className="text-sm text-blue-200 leading-relaxed">
+                      <span className="font-bold block mb-1">Explicação:</span>
+                      {currentQuestion.explanation}
+                    </p>
+                  </motion.div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </main>
+
+        <footer className="mt-12 flex justify-end gap-4">
+          {!isAnswered ? (
+            <button
+              disabled={selectedOption === null || loading}
+              onClick={handleAnswer}
+              className="px-8 py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold rounded-xl transition-all"
+            >
+              Verificar
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={() => onComplete(correctCount)}
+                className="px-6 py-3 border border-slate-800 hover:bg-slate-800 text-slate-400 font-bold rounded-xl transition-all"
+              >
+                Encerrar
+              </button>
+              <button
+                onClick={fetchNextQuestion}
+                className="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all flex items-center gap-2"
+              >
+                Próxima Questão
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+        </footer>
+      </div>
+    </div>
+  );
+}
