@@ -28,7 +28,7 @@ export interface UserStats {
 }
 
 export interface AppState {
-  step: 'onboarding' | 'dashboard' | 'study';
+  step: 'onboarding' | 'dashboard' | 'study' | 'create_question';
   userStats: UserStats;
   currentQuestions: Question[];
   currentQuestionIndex: number;

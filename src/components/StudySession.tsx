@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Question, ProfileKey, UserStats } from '../types';
 import { geminiService } from '../services/gemini';
-import { Loader2, CheckCircle2, XCircle, ArrowRight, X } from 'lucide-react';
+import { Loader2, CheckCircle2, XCircle, ArrowRight, X, WifiOff } from 'lucide-react';
 
 interface StudySessionProps {
   profile: ProfileKey;
@@ -19,6 +19,7 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
   const [totalAnswered, setTotalAnswered] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isOffline, setIsOffline] = useState(false);
 
   const fetchNextQuestion = async () => {
     setLoading(true);
@@ -30,11 +31,21 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
     const difficulty = stats.level < 3 ? 'easy' : stats.level < 6 ? 'medium' : 'hard';
     
     try {
-      const q = await geminiService.generateStudyQuestion(profile, difficulty);
-      setCurrentQuestion(q);
+      // Check if online
+      if (!navigator.onLine) {
+        const q = geminiService.getOfflineQuestion(profile);
+        setCurrentQuestion(q);
+        setIsOffline(true);
+      } else {
+        const q = await geminiService.generateStudyQuestion(profile, difficulty);
+        setCurrentQuestion(q);
+        setIsOffline(q.id.startsWith('offline'));
+      }
     } catch (e) {
       console.error(e);
-      setError("Falha ao gerar questão. Verifique sua conexão.");
+      const q = geminiService.getOfflineQuestion(profile);
+      setCurrentQuestion(q);
+      setIsOffline(true);
     } finally {
       setLoading(false);
     }
@@ -122,10 +133,16 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
                 animate={{ opacity: 1, scale: 1 }}
                 className="bg-slate-900/50 border border-slate-800 p-8 rounded-3xl shadow-2xl"
               >
-                <div className="mb-4">
+                <div className="mb-4 flex justify-between items-center">
                   <span className="px-2 py-1 bg-blue-500/10 text-blue-400 text-[10px] font-bold uppercase tracking-tighter rounded border border-blue-500/20">
                     {currentQuestion.category}
                   </span>
+                  {isOffline && (
+                    <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 uppercase">
+                      <WifiOff className="w-3 h-3" />
+                      Modo Offline
+                    </div>
+                  )}
                 </div>
                 
                 <h3 className="text-xl font-bold mb-8 leading-tight">{currentQuestion.text}</h3>

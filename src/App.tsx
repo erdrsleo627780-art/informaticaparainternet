@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Onboarding from './components/Onboarding';
 import Dashboard from './components/Dashboard';
 import StudySession from './components/StudySession';
+import CreateQuestion from './components/CreateQuestion';
 import { AppState, ProfileKey, UserStats } from './types';
 
 const INITIAL_STATS: UserStats = {
@@ -64,6 +65,13 @@ export default function App() {
         <Dashboard 
           stats={state.userStats} 
           onStartStudy={handleStartStudy} 
+          onCreateQuestion={() => setState(prev => ({ ...prev, step: 'create_question' }))}
+        />
+      )}
+
+      {state.step === 'create_question' && (
+        <CreateQuestion 
+          onClose={() => setState(prev => ({ ...prev, step: 'dashboard' }))}
         />
       )}
 

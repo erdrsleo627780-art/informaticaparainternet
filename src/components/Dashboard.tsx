@@ -1,14 +1,15 @@
 import { motion } from 'motion/react';
 import { ReactNode } from 'react';
 import { UserStats, ProfileKey } from '../types';
-import { Trophy, Target, Zap, BookOpen, ChevronRight, Award } from 'lucide-react';
+import { Trophy, Target, Zap, BookOpen, ChevronRight, Award, Sparkles } from 'lucide-react';
 
 interface DashboardProps {
   stats: UserStats;
   onStartStudy: () => void;
+  onCreateQuestion: () => void;
 }
 
-export default function Dashboard({ stats, onStartStudy }: DashboardProps) {
+export default function Dashboard({ stats, onStartStudy, onCreateQuestion }: DashboardProps) {
   const progress = (stats.xp % 1000) / 10;
 
   return (
@@ -63,10 +64,11 @@ export default function Dashboard({ stats, onStartStudy }: DashboardProps) {
               onClick={onStartStudy}
             />
             <ActivityCard 
-              title="Simulado de Redes" 
-              desc="Foco em protocolos e topologias." 
-              icon={<Zap className="text-yellow-400" />}
-              disabled
+              title="Criador de Questões" 
+              desc="Gere questões sobre qualquer tema com IA." 
+              icon={<Sparkles className="text-purple-400" />}
+              onClick={onCreateQuestion}
+              badge="Novo"
             />
           </div>
           
@@ -99,13 +101,18 @@ function StatCard({ icon, label, value, subValue }: { icon: ReactNode, label: st
   );
 }
 
-function ActivityCard({ title, desc, icon, onClick, disabled }: { title: string, desc: string, icon: ReactNode, onClick?: () => void, disabled?: boolean }) {
+function ActivityCard({ title, desc, icon, onClick, disabled, badge }: { title: string, desc: string, icon: ReactNode, onClick?: () => void, disabled?: boolean, badge?: string }) {
   return (
     <button 
       onClick={onClick}
       disabled={disabled}
-      className={`flex items-center gap-4 p-6 rounded-3xl border-2 text-left transition-all ${disabled ? 'opacity-50 cursor-not-allowed border-slate-800 bg-slate-900/20' : 'border-slate-800 bg-slate-900/50 hover:border-blue-500/50 group'}`}
+      className={`flex items-center gap-4 p-6 rounded-3xl border-2 text-left transition-all relative ${disabled ? 'opacity-50 cursor-not-allowed border-slate-800 bg-slate-900/20' : 'border-slate-800 bg-slate-900/50 hover:border-blue-500/50 group'}`}
     >
+      {badge && (
+        <span className="absolute -top-2 -right-2 px-2 py-0.5 bg-purple-500 text-[10px] font-bold uppercase rounded-lg shadow-lg">
+          {badge}
+        </span>
+      )}
       <div className="p-3 bg-slate-800 rounded-2xl group-hover:scale-110 transition-transform">{icon}</div>
       <div className="flex-1">
         <div className="font-bold">{title}</div>
