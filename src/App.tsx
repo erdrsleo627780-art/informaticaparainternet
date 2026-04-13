@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Onboarding from './components/Onboarding';
 import Dashboard from './components/Dashboard';
 import StudySession from './components/StudySession';
 import CreateQuestion from './components/CreateQuestion';
+import LevelingTest from './components/LevelingTest';
 import { AppState, ProfileKey, UserStats } from './types';
+
+const STORAGE_KEY = 'eduti_user_data';
 
 const INITIAL_STATS: UserStats = {
   level: 1,
@@ -16,18 +19,58 @@ const INITIAL_STATS: UserStats = {
 };
 
 export default function App() {
-  const [state, setState] = useState<AppState>({
-    step: 'onboarding',
-    userStats: INITIAL_STATS,
-    currentQuestions: [],
-    currentQuestionIndex: 0,
+  const [state, setState] = useState<AppState>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        return {
+          ...parsed,
+          step: parsed.userStats.profile ? 'dashboard' : 'onboarding',
+          currentQuestions: [],
+          currentQuestionIndex: 0
+        };
+      } catch (e) {
+        console.error("Failed to parse saved state", e);
+      }
+    }
+    return {
+      step: 'onboarding',
+      userStats: INITIAL_STATS,
+      currentQuestions: [],
+      currentQuestionIndex: 0,
+    };
   });
+
+  // Save state to localStorage whenever userStats changes
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      userStats: state.userStats
+    }));
+  }, [state.userStats]);
 
   const handleOnboardingComplete = (profile: ProfileKey, userName: string) => {
     setState(prev => ({
       ...prev,
-      step: 'study',
-      userStats: { ...prev.userStats, profile, userName, level: 1, xp: 0 }
+      step: 'leveling',
+      userStats: { ...prev.userStats, profile, userName }
+    }));
+  };
+
+  const handleLevelingComplete = (correctCount: number) => {
+    const initialLevel = correctCount >= 4 ? 3 : correctCount >= 2 ? 2 : 1;
+    const initialXP = (initialLevel - 1) * 1000;
+
+    setState(prev => ({
+      ...prev,
+      step: 'dashboard',
+      userStats: { 
+        ...prev.userStats, 
+        level: initialLevel, 
+        xp: initialXP,
+        correctAnswers: correctCount,
+        questionsAnswered: 5
+      }
     }));
   };
 
@@ -56,9 +99,16 @@ export default function App() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0f0f1a]">
+    <main className="min-h-screen bg-slate-950">
       {state.step === 'onboarding' && (
         <Onboarding onComplete={handleOnboardingComplete} />
+      )}
+
+      {state.step === 'leveling' && state.userStats.profile && (
+        <LevelingTest 
+          profile={state.userStats.profile} 
+          onComplete={handleLevelingComplete} 
+        />
       )}
 
       {state.step === 'dashboard' && (

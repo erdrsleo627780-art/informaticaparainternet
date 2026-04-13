@@ -66,15 +66,15 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
 
   if (loading && !currentQuestion) {
     return (
-      <div className="fixed inset-0 z-50 bg-[#0f0f1a] flex flex-col items-center justify-center p-6">
-        <Loader2 className="w-12 h-12 text-blue-500 animate-spin mb-4" />
-        <h2 className="text-xl font-bold">Gerando próxima questão...</h2>
+      <div className="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6">
+        <Loader2 className="w-12 h-12 text-slate-400 animate-spin mb-4" />
+        <h2 className="text-xl font-bold text-slate-200">Gerando próxima questão...</h2>
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0f0f1a] text-white overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-slate-950 text-slate-200 overflow-y-auto">
       <div className="max-w-2xl mx-auto p-6 min-h-screen flex flex-col">
         <header className="flex justify-between items-center mb-12">
           <div className="flex items-center gap-4">
@@ -134,7 +134,7 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
                 className="bg-slate-900/50 border border-slate-800 p-8 rounded-3xl shadow-2xl"
               >
                 <div className="mb-4 flex justify-between items-center">
-                  <span className="px-2 py-1 bg-blue-500/10 text-blue-400 text-[10px] font-bold uppercase tracking-tighter rounded border border-blue-500/20">
+                  <span className="px-2 py-1 bg-slate-800 text-slate-300 text-[10px] font-bold uppercase tracking-tighter rounded border border-slate-700">
                     {currentQuestion.category}
                   </span>
                   {isOffline && (
@@ -157,15 +157,15 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
                     
                     if (isAnswered) {
                       if (isCorrect) {
-                        borderColor = "border-green-500";
-                        bgColor = "bg-green-500/10";
+                        borderColor = "border-emerald-500";
+                        bgColor = "bg-emerald-500/10";
                       } else if (isSelected) {
-                        borderColor = "border-red-500";
-                        bgColor = "bg-red-500/10";
+                        borderColor = "border-rose-500";
+                        bgColor = "bg-rose-500/10";
                       }
                     } else if (isSelected) {
-                      borderColor = "border-blue-500";
-                      bgColor = "bg-blue-500/10";
+                      borderColor = "border-slate-400";
+                      bgColor = "bg-slate-800";
                     }
 
                     return (
@@ -186,50 +186,45 @@ export default function StudySession({ profile, stats, onComplete, onClose }: St
                   })}
                 </div>
 
-                {isAnswered && (
+                {!isAnswered ? (
+                  <button
+                    disabled={selectedOption === null || loading}
+                    onClick={handleAnswer}
+                    className="w-full mt-8 py-4 bg-slate-100 hover:bg-white text-slate-950 font-bold rounded-2xl transition-all disabled:opacity-50"
+                  >
+                    Verificar Resposta
+                  </button>
+                ) : (
                   <motion.div 
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
-                    className="mt-8 p-4 bg-blue-500/5 border border-blue-500/20 rounded-xl"
+                    className="mt-8 p-6 bg-slate-900 border border-slate-800 rounded-2xl"
                   >
-                    <p className="text-sm text-blue-200 leading-relaxed">
-                      <span className="font-bold block mb-1">Explicação:</span>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      <span className="font-bold block mb-1 text-slate-100">Explicação:</span>
                       {currentQuestion.explanation}
                     </p>
+                    <div className="flex gap-3 mt-6">
+                      <button
+                        onClick={() => onComplete(correctCount)}
+                        className="flex-1 py-3 border border-slate-800 hover:bg-slate-800 text-slate-400 font-bold rounded-xl transition-all"
+                      >
+                        Encerrar
+                      </button>
+                      <button
+                        onClick={fetchNextQuestion}
+                        className="flex-[2] py-3 bg-slate-100 hover:bg-white text-slate-950 font-bold rounded-xl transition-all flex items-center justify-center gap-2"
+                      >
+                        Próxima Questão
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
                   </motion.div>
                 )}
               </motion.div>
             )}
           </AnimatePresence>
         </main>
-
-        <footer className="mt-12 flex justify-end gap-4">
-          {!isAnswered ? (
-            <button
-              disabled={selectedOption === null || loading}
-              onClick={handleAnswer}
-              className="px-8 py-3 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold rounded-xl transition-all"
-            >
-              Verificar
-            </button>
-          ) : (
-            <>
-              <button
-                onClick={() => onComplete(correctCount)}
-                className="px-6 py-3 border border-slate-800 hover:bg-slate-800 text-slate-400 font-bold rounded-xl transition-all"
-              >
-                Encerrar
-              </button>
-              <button
-                onClick={fetchNextQuestion}
-                className="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl transition-all flex items-center gap-2"
-              >
-                Próxima Questão
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </>
-          )}
-        </footer>
       </div>
     </div>
   );

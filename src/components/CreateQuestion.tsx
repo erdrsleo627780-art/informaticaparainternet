@@ -40,14 +40,14 @@ export default function CreateQuestion({ onClose }: CreateQuestionProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0f0f1a] text-white overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-slate-950 text-slate-200 overflow-y-auto">
       <div className="max-w-2xl mx-auto p-6 min-h-screen flex flex-col">
         <header className="flex items-center gap-4 mb-12">
           <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-full transition-colors">
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-6 h-6 text-slate-400" />
           </button>
           <div>
-            <h2 className="text-2xl font-bold">Criador de Questões</h2>
+            <h2 className="text-2xl font-bold text-slate-100">Criador de Questões</h2>
             <p className="text-sm text-slate-400">Use a IA para gerar questões sobre qualquer tema</p>
           </div>
         </header>
@@ -61,12 +61,12 @@ export default function CreateQuestion({ onClose }: CreateQuestionProps) {
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 placeholder="Ex: Docker, Python, Criptografia..."
-                className="flex-1 bg-slate-800/50 border-2 border-slate-800 rounded-2xl py-3 px-4 text-white focus:border-blue-500 outline-none transition-all"
+                className="flex-1 bg-slate-800/50 border-2 border-slate-800 rounded-2xl py-3 px-4 text-slate-200 focus:border-slate-500 outline-none transition-all"
               />
               <button 
                 onClick={handleGenerate}
                 disabled={loading || !topic.trim()}
-                className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50 px-6 rounded-2xl font-bold flex items-center gap-2 transition-all"
+                className="bg-slate-100 hover:bg-white text-slate-950 disabled:opacity-50 px-6 rounded-2xl font-bold flex items-center gap-2 transition-all"
               >
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
                 Gerar
@@ -116,15 +116,15 @@ export default function CreateQuestion({ onClose }: CreateQuestionProps) {
                     
                     if (isAnswered) {
                       if (isCorrect) {
-                        borderColor = "border-green-500";
-                        bgColor = "bg-green-500/10";
+                        borderColor = "border-emerald-500";
+                        bgColor = "bg-emerald-500/10";
                       } else if (isSelected) {
-                        borderColor = "border-red-500";
-                        bgColor = "bg-red-500/10";
+                        borderColor = "border-rose-500";
+                        bgColor = "bg-rose-500/10";
                       }
                     } else if (isSelected) {
-                      borderColor = "border-blue-500";
-                      bgColor = "bg-blue-500/10";
+                      borderColor = "border-slate-400";
+                      bgColor = "bg-slate-800";
                     }
 
                     return (
@@ -149,7 +149,7 @@ export default function CreateQuestion({ onClose }: CreateQuestionProps) {
                   <button
                     disabled={selectedOption === null}
                     onClick={() => setIsAnswered(true)}
-                    className="w-full mt-8 py-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold rounded-2xl transition-all"
+                    className="w-full mt-8 py-4 bg-slate-100 hover:bg-white text-slate-950 font-bold rounded-2xl transition-all disabled:opacity-50"
                   >
                     Verificar Resposta
                   </button>
@@ -157,15 +157,15 @@ export default function CreateQuestion({ onClose }: CreateQuestionProps) {
                   <motion.div 
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
-                    className="mt-8 p-6 bg-blue-500/5 border border-blue-500/20 rounded-2xl"
+                    className="mt-8 p-6 bg-slate-900 border border-slate-800 rounded-2xl"
                   >
-                    <p className="text-sm text-blue-200 leading-relaxed">
-                      <span className="font-bold block mb-1 text-blue-400">Explicação da IA:</span>
+                    <p className="text-sm text-slate-300 leading-relaxed">
+                      <span className="font-bold block mb-1 text-slate-100">Explicação da IA:</span>
                       {generatedQuestion.explanation}
                     </p>
                     <button 
                       onClick={handleGenerate}
-                      className="mt-6 w-full py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold transition-all"
+                      className="mt-6 w-full py-3 bg-slate-800 hover:bg-slate-700 rounded-xl font-bold transition-all text-slate-200"
                     >
                       Gerar Outra sobre "{topic}"
                     </button>

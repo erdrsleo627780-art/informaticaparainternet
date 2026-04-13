@@ -21,18 +21,18 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="min-h-screen flex flex-col items-center justify-center p-6 bg-gradient-to-br from-[#0f0f1a] via-[#1a1a2e] to-[#16213e]"
+      className="min-h-screen flex flex-col items-center justify-center p-6 bg-slate-950"
     >
       <motion.div 
         initial={{ scale: 0.8 }}
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 200, damping: 10 }}
-        className="text-6xl mb-4 filter drop-shadow-[0_0_30px_rgba(108,99,255,0.5)]"
+        className="text-6xl mb-4 filter drop-shadow-[0_0_30px_rgba(148,163,184,0.2)]"
       >
         💻
       </motion.div>
       
-      <h1 className="text-4xl font-black mb-2 bg-gradient-to-r from-white to-blue-400 bg-clip-text text-transparent text-center">
+      <h1 className="text-4xl font-black mb-2 text-slate-100 text-center">
         EduTI
       </h1>
       
@@ -92,7 +92,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         whileTap={{ scale: 0.98 }}
         disabled={!selected || !userName.trim()}
         onClick={() => selected && onComplete(selected, userName)}
-        className="w-full max-w-sm bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-4 rounded-2xl text-base shadow-[0_8px_30px_rgba(37,99,235,0.4)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+        className="w-full max-w-sm bg-slate-100 text-slate-950 font-bold py-4 rounded-2xl text-base shadow-[0_8px_30px_rgba(255,255,255,0.1)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
       >
         Começar Agora →
       </motion.button>

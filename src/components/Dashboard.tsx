@@ -13,7 +13,7 @@ export default function Dashboard({ stats, onStartStudy, onCreateQuestion }: Das
   const progress = (stats.xp % 1000) / 10;
 
   return (
-    <div className="min-h-screen bg-[#0f0f1a] text-white p-6">
+    <div className="min-h-screen bg-slate-950 text-slate-200 p-6">
       <div className="max-w-4xl mx-auto">
         <header className="flex justify-between items-center mb-12">
           <div>
@@ -22,34 +22,34 @@ export default function Dashboard({ stats, onStartStudy, onCreateQuestion }: Das
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <div className="text-xs font-mono text-blue-400 uppercase">Nível {stats.level}</div>
+              <div className="text-xs font-mono text-slate-400 uppercase">Nível {stats.level}</div>
               <div className="text-xl font-bold">{stats.xp} XP</div>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-              <Award className="text-white" />
+            <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center border border-slate-700 shadow-lg">
+              <Award className="text-slate-200" />
             </div>
           </div>
         </header>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <StatCard icon={<Trophy className="text-yellow-500" />} label="Acertos" value={`${stats.correctAnswers}`} subValue={`${Math.round((stats.correctAnswers / (stats.questionsAnswered || 1)) * 100)}% de precisão`} />
-          <StatCard icon={<Target className="text-blue-500" />} label="Questões" value={`${stats.questionsAnswered}`} subValue="Total respondido" />
-          <StatCard icon={<Zap className="text-purple-500" />} label="Ofensiva" value={`${stats.streak} dias`} subValue="Continue assim!" />
+          <StatCard icon={<Trophy className="text-slate-400" />} label="Acertos" value={`${stats.correctAnswers}`} subValue={`${Math.round((stats.correctAnswers / (stats.questionsAnswered || 1)) * 100)}% de precisão`} />
+          <StatCard icon={<Target className="text-slate-400" />} label="Questões" value={`${stats.questionsAnswered}`} subValue="Total respondido" />
+          <StatCard icon={<Zap className="text-slate-400" />} label="Ofensiva" value={`${stats.streak} dias`} subValue="Continue assim!" />
         </div>
 
         <section className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 mb-12">
           <div className="flex justify-between items-end mb-6">
             <div>
-              <h2 className="text-xl font-bold mb-1">Próximo Nível</h2>
+              <h2 className="text-xl font-bold mb-1 text-slate-100">Próximo Nível</h2>
               <p className="text-sm text-slate-400">Faltam {1000 - (stats.xp % 1000)} XP para o nível {stats.level + 1}</p>
             </div>
-            <span className="text-2xl font-black text-blue-500">{Math.round(progress)}%</span>
+            <span className="text-2xl font-black text-slate-300">{Math.round(progress)}%</span>
           </div>
           <div className="h-4 bg-slate-800 rounded-full overflow-hidden">
             <motion.div 
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
-              className="h-full bg-gradient-to-r from-blue-500 to-purple-600"
+              className="h-full bg-slate-400"
             />
           </div>
         </section>
