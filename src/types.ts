@@ -25,10 +25,12 @@ export interface UserStats {
   streak: number;
   profile: ProfileKey | null;
   userName: string;
+  password?: string;
+  avatar?: string;
 }
 
 export interface AppState {
-  step: 'onboarding' | 'leveling' | 'dashboard' | 'study' | 'create_question';
+  step: 'onboarding' | 'login' | 'leveling' | 'dashboard' | 'study' | 'create_question';
   userStats: UserStats;
   currentQuestions: Question[];
   currentQuestionIndex: number;

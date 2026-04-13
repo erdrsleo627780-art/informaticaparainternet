@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard';
 import StudySession from './components/StudySession';
 import CreateQuestion from './components/CreateQuestion';
 import LevelingTest from './components/LevelingTest';
+import Login from './components/Login';
 import { AppState, ProfileKey, UserStats } from './types';
 
 const STORAGE_KEY = 'eduti_user_data';
@@ -26,7 +27,7 @@ export default function App() {
         const parsed = JSON.parse(saved);
         return {
           ...parsed,
-          step: parsed.userStats.profile ? 'dashboard' : 'onboarding',
+          step: parsed.userStats.password ? 'login' : 'onboarding',
           currentQuestions: [],
           currentQuestionIndex: 0
         };
@@ -49,11 +50,26 @@ export default function App() {
     }));
   }, [state.userStats]);
 
-  const handleOnboardingComplete = (profile: ProfileKey, userName: string) => {
+  const handleOnboardingComplete = (profile: ProfileKey, userName: string, password: string) => {
     setState(prev => ({
       ...prev,
       step: 'leveling',
-      userStats: { ...prev.userStats, profile, userName }
+      userStats: { ...prev.userStats, profile, userName, password }
+    }));
+  };
+
+  const handleLogin = () => {
+    setState(prev => ({ ...prev, step: 'dashboard' }));
+  };
+
+  const handleLogout = () => {
+    setState(prev => ({ ...prev, step: 'login' }));
+  };
+
+  const handleUpdateAvatar = (avatar: string) => {
+    setState(prev => ({
+      ...prev,
+      userStats: { ...prev.userStats, avatar }
     }));
   };
 
@@ -104,6 +120,10 @@ export default function App() {
         <Onboarding onComplete={handleOnboardingComplete} />
       )}
 
+      {state.step === 'login' && (
+        <Login savedStats={state.userStats} onLogin={handleLogin} />
+      )}
+
       {state.step === 'leveling' && state.userStats.profile && (
         <LevelingTest 
           profile={state.userStats.profile} 
@@ -116,6 +136,8 @@ export default function App() {
           stats={state.userStats} 
           onStartStudy={handleStartStudy} 
           onCreateQuestion={() => setState(prev => ({ ...prev, step: 'create_question' }))}
+          onLogout={handleLogout}
+          onUpdateAvatar={handleUpdateAvatar}
         />
       )}
 

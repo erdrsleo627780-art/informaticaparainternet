@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Profile, ProfileKey } from '../types';
-import { User } from 'lucide-react';
+import { User, Lock } from 'lucide-react';
 
 const profiles: Profile[] = [
   { key: 'ti', label: 'Técnico de TI', icon: '🖥️', desc: 'Redes, SO, Hardware, Segurança' },
@@ -10,12 +10,13 @@ const profiles: Profile[] = [
 ];
 
 interface OnboardingProps {
-  onComplete: (profile: ProfileKey, userName: string) => void;
+  onComplete: (profile: ProfileKey, userName: string, password: string) => void;
 }
 
 export default function Onboarding({ onComplete }: OnboardingProps) {
   const [selected, setSelected] = useState<ProfileKey | null>(null);
   const [userName, setUserName] = useState('');
+  const [password, setPassword] = useState('');
 
   return (
     <motion.div 
@@ -73,25 +74,43 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         ))}
       </div>
 
-      <div className="w-full max-w-sm mb-8">
-        <label className="block text-xs font-mono text-slate-500 uppercase mb-2 ml-1">Seu Nome</label>
+      <div className="w-full max-w-sm mb-4">
+        <label className="block text-xs font-mono text-slate-500 uppercase mb-2 ml-1">Usuário</label>
         <div className="relative">
           <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
           <input 
             type="text"
             value={userName}
             onChange={(e) => setUserName(e.target.value)}
-            placeholder="Como quer ser chamado?"
+            placeholder="Nome de usuário"
             className="w-full bg-slate-900/50 border-2 border-slate-800 rounded-2xl py-3 pl-12 pr-4 text-sm text-white focus:border-blue-500 outline-none transition-all"
           />
         </div>
       </div>
 
+      <div className="w-full max-w-sm mb-8">
+        <label className="block text-xs font-mono text-slate-500 uppercase mb-2 ml-1">Senha (6 dígitos)</label>
+        <div className="relative">
+          <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <input 
+            type="password"
+            maxLength={6}
+            value={password}
+            onChange={(e) => setPassword(e.target.value.replace(/\D/g, ''))}
+            placeholder="000000"
+            className="w-full bg-slate-900/50 border-2 border-slate-800 rounded-2xl py-3 pl-12 pr-4 text-sm text-white focus:border-blue-500 outline-none tracking-[0.5em] transition-all"
+          />
+        </div>
+        {password.length > 0 && password.length < 6 && (
+          <p className="text-[10px] text-rose-500 mt-1 ml-1 font-mono">A senha deve ter exatamente 6 dígitos</p>
+        )}
+      </div>
+
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        disabled={!selected || !userName.trim()}
-        onClick={() => selected && onComplete(selected, userName)}
+        disabled={!selected || !userName.trim() || password.length !== 6}
+        onClick={() => selected && onComplete(selected, userName, password)}
         className="w-full max-w-sm bg-slate-100 text-slate-950 font-bold py-4 rounded-2xl text-base shadow-[0_8px_30px_rgba(255,255,255,0.1)] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
       >
         Começar Agora →
